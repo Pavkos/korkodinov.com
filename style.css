@@ -143,7 +143,7 @@ section{padding-block:clamp(56px,6.6vw,96px);overflow-x:clip}
 .pc{min-height:48px;margin-top:14px}
 .pc p{font-size:16px;padding-top:4px}
 .tabs{display:flex;flex-wrap:wrap;gap:7px}
-.tabs button{border:0;border-radius:999px;background:rgba(255,255,255,.62);font-weight:600;font-size:15px;line-height:1.2;padding:9px 12px 10px;cursor:pointer;transition:background .15s}
+.tabs button{border:0;border-radius:999px;background:rgba(255,255,255,.62);font-weight:600;font-size:15px;line-height:1.2;padding:9px 12px 10px;cursor:pointer;transition:background .15s,color .15s}
 @media(hover:hover){.tabs button:hover{background:#fff}}
 .tabs button[aria-pressed=true]{background:var(--ink);color:#fff}
 .ml{margin-top:clamp(20px,2vw,30px)}
