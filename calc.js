@@ -147,6 +147,9 @@ const all=[...document.querySelectorAll('.calc')].map(box=>{
   frm.addEventListener('click',ev=>{ const b=ev.target.closest('[data-cur]'); if(!b||b.dataset.cur===cur) return; const o=defs(k); cur=b.dataset.cur; const n=defs(k); c.fields.forEach(f=>{ if(v[f.id]===o[f.id]) v[f.id]=n[f.id]; }); paint(); all.forEach(x=>x!==me&&x.re(o)); });
   copy.addEventListener('click',async()=>{ const r=run(k,v), t=ascii([c.name,...c.fields.map(f=>f.t+': '+show(f,v[f.id])+(f.u?' '+(f.u==='₽'?cur:f.u):'')),'',r.lab+': '+r.big+(r.unit?' '+r.unit:''),...r.rows.map(x=>x[0]+': '+x[1]),'','korkodinov.com'].join('\n')); const was=copy.textContent;
     try{ await navigator.clipboard.writeText(t); copy.textContent='Скопировано'; }catch{ copy.textContent='Не получилось'; } setTimeout(()=>copy.textContent=was,1900); });
+  // в LinkedIn письмо не подставить по ссылке, поэтому текст кладём в буфер
+  const li=box.querySelector('.cli'), ln=box.querySelector('.ln');
+  li?.addEventListener('click',()=>{ navigator.clipboard?.writeText(ascii(text(k,v))).then(()=>{ ln.textContent='Текст письма скопирован, вставьте его в\u00a0сообщение в\u00a0LinkedIn.'; },()=>{}); });
   // на телефоне итог едет за полями, пока сам блок с итогом не виден
   let inF=false,inR=false; const mark=()=>bar.classList.toggle('on',inF&&!inR);
   new IntersectionObserver(a=>{ inF=a[a.length-1].isIntersecting; mark(); },{rootMargin:'-30% 0px -12% 0px'}).observe(frm);

@@ -53,14 +53,28 @@ if(!calm){
 }
 
 if(home){
-/* экраны карьерной платформы */
-const tabs=$$('.tabs button'), pf=$('#pf'), scr=pf.querySelector('img'); let tab=0;
-const turn=(i,f)=>{ tab=(i+tabs.length)%tabs.length; const b=tabs[tab];
-  tabs.forEach((t,k)=>{ t.setAttribute('aria-selected',String(k===tab)); t.tabIndex=k===tab?0:-1; });
-  pf.setAttribute('aria-labelledby',b.id); scr.src=b.dataset.img; scr.alt=b.dataset.alt; if(f) b.focus(); };
-tabs.forEach((b,i)=>{ b.addEventListener('click',()=>turn(i));
-  b.addEventListener('keydown',e=>{ const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(d){ e.preventDefault(); turn(tab+d,true); } });
-  b.addEventListener('pointerenter',()=>{ new Image().src=b.dataset.img; },{once:true}); });
+/* слайдер: четыре проекта 2026 года. Листается пальцем, стрелками и кнопками с названиями */
+const ys=$('#ys'), sl=$$('.sl'), yt=$$('.yt button'), yp=$('#yp'), yx=$('#yx'), ytb=$('.yt'); let yi=0, aim=null, late;
+const left=i=>sl[i].offsetLeft-sl[0].offsetLeft;
+const mark=i=>{ yi=i; yt.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i))); yp.disabled=i===0; yx.disabled=i===sl.length-1;
+  const b=yt[i]; ytb.scrollTo({left:b.offsetLeft-(ytb.clientWidth-b.offsetWidth)/2,behavior:calm?'instant':'smooth'}); };
+const near=()=>{ const x=ys.scrollLeft; return x+ys.clientWidth>=ys.scrollWidth-6?sl.length-1:sl.reduce((m,_,i)=>Math.abs(left(i)-x)<Math.abs(left(m)-x)?i:m,0); };
+const go=(i,how)=>{ aim=i=Math.max(0,Math.min(sl.length-1,i)); mark(i); ys.scrollTo({left:left(i),behavior:how||(calm?'instant':'smooth')}); clearTimeout(late); late=setTimeout(()=>{ aim=null; },900); };
+ys.addEventListener('scroll',()=>{ if(aim===null){ const i=near(); if(i!==yi) mark(i); } },{passive:true});
+ys.addEventListener('pointerdown',()=>{ aim=null; });
+ys.addEventListener('keydown',e=>{ if(e.target!==ys) return; const d={ArrowRight:1,ArrowLeft:-1}[e.key]; if(d){ e.preventDefault(); go(yi+d); } });
+yt.forEach((b,i)=>b.addEventListener('click',()=>go(i))); yp.addEventListener('click',()=>go(yi-1)); yx.addEventListener('click',()=>go(yi+1));
+
+/* «Ментика»: строка выбирает дело, картинка показывает экран; экраны платформы сменяются сами, пока их не тронули */
+const pf=$('#pf'), scr=pf.querySelector('img'), PIC=JSON.parse(pf.dataset.pics), deals=$$('.mr'), pt=$$('#pt button'), pn=$('#pn'); let pic=0, ownp=false, tick=0;
+const show=(i,by)=>{ pic=(i+PIC.length)%PIC.length; const [r,n,alt,cap]=PIC[pic]; if(by) ownp=true;
+  scr.src='img/'+n+'.webp'; scr.alt=alt; pf.dataset.r=r;
+  deals.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===r))); pt.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===pic)));
+  $('#pt').hidden=r>0; pn.hidden=!r; pn.innerHTML=cap; };
+deals.forEach(b=>b.addEventListener('click',()=>show(PIC.findIndex(p=>p[0]===+b.dataset.r),true)));
+pt.forEach((b,k)=>b.addEventListener('click',()=>show(k,true)));
+pf.addEventListener('click',()=>show(pic+1,true));
+new IntersectionObserver(es=>{ clearInterval(tick); if(!es[es.length-1].isIntersecting) return; PIC.forEach(p=>{ new Image().src='img/'+p[1]+'.webp'; }); if(!calm&&!ownp) tick=setInterval(()=>ownp?clearInterval(tick):show((pic+1)%pt.length),3600); },{threshold:.5}).observe(pf);
 
 /* лендинги: ролик доиграл, включается следующий; наклейка показывает старый сайт */
 const lv=$('#lv'), lo=$('#lo'), lw=$('#lw'), rows=$$('.lr'), stage=$('#lf'); let cur=0, was=false, seen=false, own=false;
@@ -103,15 +117,17 @@ const letter=()=>{
 forms.forEach(b=>b.addEventListener('click',()=>{ const on=!pressed(b); forms.forEach(x=>press(x,x===b&&on)); letter(); }));
 topics.forEach(b=>b.addEventListener('click',()=>{ press(b,!pressed(b)); letter(); }));
 $$('[data-need]').forEach(a=>a.addEventListener('click',()=>{ forms.forEach(x=>press(x,x.dataset.f==='proj')); topics.forEach(x=>{ if(x.dataset.s===a.dataset.need) press(x,true); }); letter(); }));
+/* в LinkedIn письмо не подставить по ссылке, поэтому текст кладём в буфер */
+$('#sendli').addEventListener('click',()=>{ navigator.clipboard?.writeText($('#tx').textContent).then(()=>{ $('#ln').textContent='Текст скопирован, вставьте его в\u00a0сообщение в\u00a0LinkedIn.'; },()=>{}); });
 const copy=$('#copy');
 copy.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('#tx').textContent); copy.textContent='Скопировано'; }catch{ copy.textContent='Выделите текст и\u00a0скопируйте'; } setTimeout(()=>copy.textContent='Скопировать',2200); });
 
 /* то, что посетитель выбрал, переживает обновление страницы */
 const hot=self.claude?.hot, calc=self.CALC?.state;
-hot?.snapshot?.(()=>({v:6,tab,cur,own,was,f:forms.findIndex(pressed),c:topics.map(pressed),calc:calc?.get()}));
+hot?.snapshot?.(()=>({v:7,yi,pic,ownp,cur,own,was,f:forms.findIndex(pressed),c:topics.map(pressed),calc:calc?.get()}));
 const start=d=>{
-  if(d?.v===6){ was=!!d.was; own=!!d.own; turn(d.tab||0); forms.forEach((b,i)=>press(b,i===d.f)); topics.forEach((b,i)=>press(b,!!d.c?.[i])); }
-  land(d?.v===6?d.cur||0:0); letter(); if(d?.calc) calc?.put(d.calc);
+  if(d?.v===7){ was=!!d.was; own=!!d.own; ownp=!!d.ownp; show(d.pic||0); if(d.yi) go(d.yi,'instant'); forms.forEach((b,i)=>press(b,i===d.f)); topics.forEach((b,i)=>press(b,!!d.c?.[i])); }
+  land(d?.v===7?d.cur||0:0); letter(); if(d?.calc) calc?.put(d.calc);
 };
 hot?.ready?hot.ready(start):start(hot?.data);
 }
