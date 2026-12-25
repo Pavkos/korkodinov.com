@@ -43,6 +43,11 @@ const mn=$('#mn');
 document.addEventListener('click',e=>{ if(mn.open&&(!mn.contains(e.target)||e.target.closest('a'))) mn.open=false; });
 addEventListener('keydown',e=>{ if(e.key==='Escape') mn.open=false; });
 
+/* на двух языках работает один и тот же код: слова берём по языку страницы, папку с картинками из data-root */
+const R=document.documentElement.dataset.root||'', en=document.documentElement.lang==='en';
+const W=en?{old:'The old website',now:'after',was:'before',showNew:'Show the new page',showOld:'Show the old website',and:' and\u00a0',hi:'Hi Pavel! ',any:'I’d like to\u00a0work together. ',ask:{part:'We\u00a0need a\u00a0part\u2011time marketing director. ',dir:'We’re looking for a\u00a0marketing or\u00a0commercial director. ',proj:'I\u00a0have a\u00a0project. ',advice:'I’d like some advice. '},topics:'Topics: ',topic:'Topic: ',when:'When could we\u00a0talk?',li:'Text copied. Paste it into your LinkedIn message.',copy:'Copy',done:'Copied',fail:'Select the text and copy\u00a0it'}
+ :{old:'Старый сайт',now:'стало',was:'было',showNew:'Показать новый лендинг',showOld:'Показать старый сайт',and:' и\u00a0',hi:'Паша, здравствуйте! ',any:'Хочу поработать вместе. ',ask:{part:'Нужен маркетинг\u2011директор на\u00a0парт\u2011тайм. ',dir:'Ищем директора, по\u00a0маркетингу или коммерческого. ',proj:'Есть проект. ',advice:'Нужна консультация. '},topics:'Темы: ',topic:'Тема: ',when:'Когда удобно созвониться?',li:'Текст скопирован, вставьте его в\u00a0сообщение в\u00a0LinkedIn.',copy:'Скопировать',done:'Скопировано',fail:'Выделите текст и\u00a0скопируйте'};
+
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ролики играют, только пока их видно */
@@ -68,13 +73,13 @@ yt.forEach((b,i)=>b.addEventListener('click',()=>go(i))); yp.addEventListener('c
 /* «Ментика»: строка выбирает дело, картинка показывает экран; экраны платформы сменяются сами, пока их не тронули */
 const pf=$('#pf'), scr=pf.querySelector('img'), PIC=JSON.parse(pf.dataset.pics), deals=$$('.mr'), pt=$$('#pt button'), pn=$('#pn'); let pic=0, ownp=false, tick=0;
 const show=(i,by)=>{ pic=(i+PIC.length)%PIC.length; const [r,n,alt,cap]=PIC[pic]; if(by) ownp=true;
-  scr.src='img/'+n+'.webp'; scr.alt=alt; pf.dataset.r=r;
+  scr.src=R+'img/'+n+'.webp'; scr.alt=alt; pf.dataset.r=r;
   deals.forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.r===r))); pt.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===pic)));
   $('#pt').hidden=r>0; pn.hidden=!r; pn.innerHTML=cap; };
 deals.forEach(b=>b.addEventListener('click',()=>show(PIC.findIndex(p=>p[0]===+b.dataset.r),true)));
 pt.forEach((b,k)=>b.addEventListener('click',()=>show(k,true)));
 pf.addEventListener('click',()=>show(pic+1,true));
-new IntersectionObserver(es=>{ clearInterval(tick); if(!es[es.length-1].isIntersecting) return; PIC.forEach(p=>{ new Image().src='img/'+p[1]+'.webp'; }); if(!calm&&!ownp) tick=setInterval(()=>ownp?clearInterval(tick):show((pic+1)%pt.length),3600); },{threshold:.5}).observe(pf);
+new IntersectionObserver(es=>{ clearInterval(tick); if(!es[es.length-1].isIntersecting) return; PIC.forEach(p=>{ new Image().src=R+'img/'+p[1]+'.webp'; }); if(!calm&&!ownp) tick=setInterval(()=>ownp?clearInterval(tick):show((pic+1)%pt.length),3600); },{threshold:.5}).observe(pf);
 
 /* лендинги: ролик доиграл, включается следующий; наклейка показывает старый сайт */
 const lv=$('#lv'), lo=$('#lo'), lw=$('#lw'), rows=$$('.lr'), stage=$('#lf'); let cur=0, was=false, seen=false, own=false;
@@ -82,13 +87,13 @@ const run=()=>{ if(!calm&&seen&&!was) play(lv); else lv.pause(); };
 const land=(i,by)=>{
   const b=rows[cur=(i+rows.length)%rows.length], n=b.dataset.n; if(by) own=true;
   rows.forEach(r=>{ r.setAttribute('aria-pressed',String(r===b)); r.style.setProperty('--p',calm?1:0); });
-  lv.poster='img/pv-'+n+'.webp'; if(calm) lv.removeAttribute('src'); else lv.src='video/'+n+'.mp4';
+  lv.poster=R+'img/pv-'+n+'.webp'; if(calm) lv.removeAttribute('src'); else lv.src=R+'video/'+n+'.mp4';
   before(was); run();
 };
 const before=on=>{ was=on; const b=rows[cur], n=b.dataset.n;
-  if(on){ lo.src='img/o-'+n+'.webp'; lo.alt='Старый сайт'; } lo.hidden=!on; lv.hidden=on;
-  const t=lw.querySelector('img'); t.src=on?'img/pv-'+n+'.webp':'img/ot-'+n+'.webp'; lw.querySelector('i').textContent=on?'стало':'было';
-  lw.setAttribute('aria-label',on?'Показать новый лендинг':'Показать старый сайт');
+  if(on){ lo.src=R+'img/o-'+n+'.webp'; lo.alt=W.old; } lo.hidden=!on; lv.hidden=on;
+  const t=lw.querySelector('img'); t.src=R+(on?'img/pv-':'img/ot-')+n+'.webp'; lw.querySelector('i').textContent=on?W.now:W.was;
+  lw.setAttribute('aria-label',on?W.showNew:W.showOld);
   rows.forEach(r=>{ r.querySelector('.n').hidden=on; r.querySelector('.o').hidden=!on; });
   $('#ch').innerHTML=b.querySelector('b').innerHTML; $('#cd').innerHTML=b.querySelector(on?'.o':'.n').innerHTML; };
 rows.forEach((r,i)=>r.addEventListener('click',()=>{ was=false; land(i,true); }));
@@ -100,27 +105,26 @@ new IntersectionObserver(es=>{ seen=es[es.length-1].isIntersecting; run(); },{th
 
 /* письмо собирается из формата и тем */
 const forms=$$('.fm'), topics=$$('.chip[data-t]'), pressed=b=>b.getAttribute('aria-pressed')==='true', press=(b,on)=>b.setAttribute('aria-pressed',String(on));
-const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' и\u00a0'+a[a.length-1];
-const ASK={part:'Нужен маркетинг\u2011директор на\u00a0парт\u2011тайм. ',dir:'Ищем директора, по\u00a0маркетингу или коммерческого. ',proj:'Есть проект. ',advice:'Нужна консультация. '};
+const list=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+W.and+a[a.length-1];
 const letter=()=>{
   const f=forms.find(pressed), n=topics.filter(pressed);
-  let t='Паша, здравствуйте! '+(f?ASK[f.dataset.f]:'Хочу поработать вместе. ');
-  if(n.length) t+=(n.length>1?'Темы: ':'Тема: ')+list(n.map(b=>b.textContent.trim()))+'. ';
-  t+='Когда удобно созвониться?';
+  let t=W.hi+(f?W.ask[f.dataset.f]:W.any);
+  if(n.length) t+=(n.length>1?W.topics:W.topic)+list(n.map(b=>b.textContent.trim()))+'. ';
+  t+=W.when;
   $('#tx').textContent=t;
   $('#send').href='https://t.me/korkodinov?text='+encodeURIComponent(t.replace(/\u00a0/g,' ').replace(/\u2011/g,'-'));
   const box=$('#stk'), want=[...(f?[f]:[]),...n];
   [...box.children].forEach(i=>{ if(!want.some(b=>b.dataset.s===i.dataset.s)) i.remove(); });
   want.forEach(b=>{ if([...box.children].some(i=>i.dataset.s===b.dataset.s)) return;
-    const i=new Image(); i.src='img/s-'+b.dataset.s+'.webp'; i.alt=''; i.dataset.s=b.dataset.s; i.className='st stick'; i.style.setProperty('--r',(Math.random()*18-9).toFixed(1)+'deg'); box.append(i); });
+    const i=new Image(); i.src=R+'img/s-'+b.dataset.s+'.webp'; i.alt=''; i.dataset.s=b.dataset.s; i.className='st stick'; i.style.setProperty('--r',(Math.random()*18-9).toFixed(1)+'deg'); box.append(i); });
 };
 forms.forEach(b=>b.addEventListener('click',()=>{ const on=!pressed(b); forms.forEach(x=>press(x,x===b&&on)); letter(); }));
 topics.forEach(b=>b.addEventListener('click',()=>{ press(b,!pressed(b)); letter(); }));
 $$('[data-need]').forEach(a=>a.addEventListener('click',()=>{ forms.forEach(x=>press(x,x.dataset.f==='proj')); topics.forEach(x=>{ if(x.dataset.s===a.dataset.need) press(x,true); }); letter(); }));
 /* в LinkedIn письмо не подставить по ссылке, поэтому текст кладём в буфер */
-$('#sendli').addEventListener('click',()=>{ navigator.clipboard?.writeText($('#tx').textContent).then(()=>{ $('#ln').textContent='Текст скопирован, вставьте его в\u00a0сообщение в\u00a0LinkedIn.'; },()=>{}); });
+$('#sendli').addEventListener('click',()=>{ navigator.clipboard?.writeText($('#tx').textContent).then(()=>{ $('#ln').textContent=W.li; },()=>{}); });
 const copy=$('#copy');
-copy.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('#tx').textContent); copy.textContent='Скопировано'; }catch{ copy.textContent='Выделите текст и\u00a0скопируйте'; } setTimeout(()=>copy.textContent='Скопировать',2200); });
+copy.addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('#tx').textContent); copy.textContent=W.done; }catch{ copy.textContent=W.fail; } setTimeout(()=>copy.textContent=W.copy,2200); });
 
 /* то, что посетитель выбрал, переживает обновление страницы */
 const hot=self.claude?.hot, calc=self.CALC?.state;
